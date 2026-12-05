@@ -1,5 +1,16 @@
 <?php
 
+/* 默认不限制接口；config.local.php 可覆盖 */
+$ALLOWED_INTERFACES = [];
+
+$local_config = __DIR__ . '/config.local.php';
+if (is_file($local_config)) {
+    require_once $local_config;
+}
+
+/* 防御：确保是字符串数组 */
+$ALLOWED_INTERFACES = is_array($ALLOWED_INTERFACES) ? array_values(array_filter($ALLOWED_INTERFACES, 'is_string')) : [];
+
 class vnstat {
 	protected $version;
 	protected $json_version;
@@ -38,9 +49,16 @@ class vnstat {
 	}
 
 	public function getInterfaces() {
+        global $ALLOWED_INTERFACES;
+
 		$ifnames = [];
 		foreach ($this->data['interfaces'] as $interface)
 			array_push($ifnames, $interface['name']);
+    
+        if (!empty($ALLOWED_INTERFACES)) {
+            $ifnames = array_values(array_intersect($ifnames, $ALLOWED_INTERFACES));
+        }
+
 		return $ifnames;
 	}
 
