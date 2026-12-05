@@ -7,7 +7,9 @@
  *   - 示例: ['eth0', 'wlan0']
  */
 $ALLOWED_INTERFACES = [
-    'lan',
     'wan',
+    'lan',
     'iot',
+    'tv2',
+    'cnt',
 ];
